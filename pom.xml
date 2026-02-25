@@ -7,6 +7,8 @@
         <java.version>17</java.version>
         <hapi.fhir.jpa.server.starter.revision>1</hapi.fhir.jpa.server.starter.revision>
         <clinical-reasoning.version>4.2.0</clinical-reasoning.version>
+        <!-- Default false; set -DskipTests to skip both Surefire and Failsafe (e.g. PostgreSQL build) -->
+        <skipTests>false</skipTests>
 
         <!-- Plugins Versions -->
         <maven.failsafe.version>3.5.4</maven.failsafe.version>
@@ -83,7 +85,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>${postgresql.version}</version>
+            <version>${postgresql.version}</version> 
         </dependency>
         <dependency>
           <groupId>com.microsoft.sqlserver</groupId>
@@ -257,6 +259,16 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <version>11.7.2</version> <!-- matches the version of flyway-core defined in parent pom, ${flyway.version} did not resolve  -->
         </dependency>
 
         <!-- webjars -->
@@ -567,6 +579,8 @@
                 <version>${maven.failsafe.version}</version>
                 <configuration>
                     <redirectTestOutputToFile>true</redirectTestOutputToFile>
+                    <!-- Skip ITs when -DskipTests is set (e.g. PostgreSQL build without H2) -->
+                    <skipITs>${skipTests}</skipITs>
                 </configuration>
                 <executions>
                     <execution>

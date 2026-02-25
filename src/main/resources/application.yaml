@@ -98,19 +98,30 @@ spring:
     exclude: org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration
 
   flyway:
-    enabled: false
+    enabled: true
+    # Use a dedicated Flyway connection so we do not attempt migrations against the HAPI-managed DB.
+    url: ${SPRING_FLYWAY_URL:jdbc:postgresql://localhost:5432/qtas_extras}
+    user: ${SPRING_FLYWAY_USER:admin}
+    password: ${SPRING_FLYWAY_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+    locations: classpath:db/migrations/qtas_extras
     baseline-on-migrate: true
     fail-on-missing-locations: false
 
   datasource:
     # url: "jdbc:h2:file:./target/database/h2"
-    url: jdbc:h2:mem:test_mem
-    username: sa
-    password: null
-    driver-class-name: org.h2.Driver
-    # max-active: 15     # (ignored with HikariCP; use hikari.maximum-pool-size)
-    hikari:
-      maximum-pool-size: 10
+    # url: jdbc:h2:mem:test_mem
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/hapi}
+    username: ${SPRING_DATASOURCE_USERNAME:admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+
+  custom:
+    datasource:
+      url: ${SPRING_CUSTOM_DATASOURCE_URL:jdbc:postgresql://localhost:5432/qtas_extras}
+      username: ${SPRING_CUSTOM_DATASOURCE_USERNAME:admin} # could create a dedicated user for this datasource
+      password: ${SPRING_CUSTOM_DATASOURCE_PASSWORD:admin}
+      driver-class-name: org.postgresql.Driver
 
   jpa:
     properties:
@@ -120,18 +131,18 @@ spring:
         # Hibernate dialect is auto-detected except for H2/Postgres.
         # If using H2:     ca.uhn.fhir.jpa.model.dialect.HapiFhirH2Dialect
         # If using Postgres: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
-        dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirH2Dialect
-
+        dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+        hibernate.search.enabled: false
         # --- Optional Hibernate DDL & tuning (commented out from source) ---
-        hbm2ddl:
-          auto: update
-        jdbc:
-          batch_size: 20
-        cache:
-          use_query_cache: false
-          use_second_level_cache: false
-          use_structured_entries: false
-          use_minimal_puts: false
+        # hbm2ddl:
+        #   auto: update
+        # jdbc:
+        #   batch_size: 20
+        # cache:
+        #   use_query_cache: false
+        #   use_second_level_cache: false
+        #   use_structured_entries: false
+        #   use_minimal_puts: false
 
         # --- Hibernate Search (Lucene/Elasticsearch) ---
         #search:
